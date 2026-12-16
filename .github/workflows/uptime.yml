@@ -1,0 +1,25 @@
+name: Uptime check
+
+# Every 30 minutes: homepage, Supabase auth and listings must answer.
+# A failed run makes GitHub e-mail the repository owner automatically.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Check site
+        if: env.SITE_URL != ''
+        run: |
+          set -e
+          curl -fsS --max-time 20 "$SITE_URL/" | grep -q "AUTO" && echo "homepage OK"
+      - name: Check Supabase
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://zeacldcjtgqrklyzyryk.supabase.co/auth/v1/health -H "apikey: sb_publishable_M-2A2mbYlo98cKDnk45dxg_m0SXRUSk")
+          echo "Supabase auth: $code"; test "$code" = "200"
+          curl -fsS --max-time 20 "https://zeacldcjtgqrklyzyryk.supabase.co/rest/v1/listings?select=id&limit=1" -H "apikey: sb_publishable_M-2A2mbYlo98cKDnk45dxg_m0SXRUSk" > /dev/null && echo "listings OK"

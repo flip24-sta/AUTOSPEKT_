@@ -1,6 +1,6 @@
 [build]
   command = "node scripts/generate-config.mjs"
-  publish = "."
+  publish = "dist"
   functions = "netlify/functions"
 
 [[redirects]]

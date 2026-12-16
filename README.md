@@ -18,6 +18,30 @@ The Slovak Ministry of Interior's vehicle-history service limits disclosure when
 6. For email notifications, verify the sender domain with Resend and set `RESEND_API_KEY` and `MAIL_FROM`. In-app messages are stored in Supabase and streamed with Supabase Realtime; email notification state is saved with each message. Email is reported as not configured until those credentials are supplied.
 7. Deploy. Netlify builds `public-config.js` from the public Supabase URL and publishable key, and deploys the API functions. Confirm the deploy URL in Supabase Auth redirect settings and Stripe webhook settings.
 
+## Automation (live in Supabase project `zeacldcjtgqrklyzyryk`)
+
+Applied migrations: `202611140001_initial_marketplace.sql`, `202612110001_automation.sql`, `202612160001_marketplace_in_database.sql`, `202612160002_listing_details.sql`.
+
+Listings, favourites and messages run directly on Supabase (RLS plus `save_listing`, `set_listing_status`, `send_message`, `my_conversations`). Netlify Functions are only needed for Stripe payments and the vehicle register.
+
+| What | How | When |
+|---|---|---|
+| Profile + welcome e-mail + in-app notice on signup | trigger `on_auth_user_created` | instantly |
+| Payment confirmation / refund e-mail, Academy priority | trigger `purchases_automation` | instantly |
+| Listing expiry date (default 60 days, `app_settings.listing_days`) and priority | trigger `listings_set_expiry` | on publish |
+| E-mail to the other participant on a new message | trigger `messages_notify` | instantly |
+| Send queued e-mails via Resend | Edge Function `send-emails`, cron `autospekt-email-dispatch` | every minute |
+| Expiry reminder (3 days before), expire listings, clear old boosts | cron `autospekt-listings` | daily 06:15 UTC |
+| Cleanup of old e-mails, read notifications, events | cron `autospekt-cleanup` | Sunday 02:30 UTC |
+| Weekly report to `app_settings.admin_emails` | cron `autospekt-weekly-report` | Monday 06:00 UTC |
+| One-click renewal from e-mail (`/?renew=<id>`) | RPC `renew_listing` | on click |
+| Syntax check + Netlify deploy on push to `main` | `.github/workflows/deploy.yml` | on push |
+| Uptime check of site, API and Supabase | `.github/workflows/uptime.yml` | every 30 min |
+
+Settings: `update public.app_settings set value = '…' where key in ('site_url','admin_emails','listing_days');`
+E-mail secrets (Supabase → Edge Functions → Secrets): `RESEND_API_KEY`, `MAIL_FROM`. Until they are set, e-mails wait in `public.email_queue` (up to 3 days).
+GitHub secrets for deploy: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`; repository variable `SITE_URL` for the uptime check.
+
 ## Local preview
 
 Open `index.html` for the visual demo. To exercise Netlify Functions locally, install Netlify CLI and use `netlify dev` after setting the same environment variables in a local, untracked `.env` file. Never commit that file. The static preview does not run serverless functions.
@@ -27,8 +51,8 @@ Open `index.html` for the visual demo. To exercise Netlify Functions locally, in
 - Auth: Supabase email/password registration, sign-in, reset and session persistence.
 - Vehicle lookup: authenticated server-side request to the configured provider; no browser-exposed registry secret. Missing provider configuration returns a clear disabled response.
 - Payments: authenticated Stripe Checkout sessions; Academy entitlement is created only from a verified Stripe webhook after successful payment.
-- Marketplace: public active listings, authenticated publication, image upload, owner removal and server-computed Academy priority.
-- Messages: participant-only conversation reads, server-side message writes, Supabase Realtime updates and optional Resend email notification.
+- Marketplace: public active listings, authenticated publication and editing, image upload, sold/removed states, favourites and database-computed Academy priority.
+- Messages: participant-only conversation reads, message writes through a database function, Supabase Realtime updates and optional Resend email notification.
 - Data: account profiles, purchases, checklists, usage events and message data in Postgres. Listing photos are public marketplace assets; checklist photos use private Supabase Storage paths and signed URLs.
 
 This software does not itself prove vehicle identity, roadworthiness, legal ownership or a complete vehicle history. Register data must show the source, retrieval timestamp and limitations, and must not replace physical inspection or official records.
