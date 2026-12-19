@@ -42,6 +42,15 @@ Settings: `update public.app_settings set value = '…' where key in ('site_url'
 E-mail secrets (Supabase → Edge Functions → Secrets): `RESEND_API_KEY`, `MAIL_FROM`. Until they are set, e-mails wait in `public.email_queue` (up to 3 days).
 GitHub secrets for deploy: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`; repository variable `SITE_URL` for the uptime check.
 
+## Public site, routes and launch checklist (December 2026)
+
+- Guests land on `/` (public landing page with pricing). The member area (`/prehlad`, `/garaz`, `/moje-inzeraty`, `/spravy`, `/nastavenia`) requires sign-in; guests are sent to the landing page with the sign-in dialog.
+- Routes: `/marketplace` (listing detail `/marketplace?inzerat=<id>`), `/akademia`, `/checklist`, `/oblubene`, `/cennik`, `/pomoc`, `/kontakt`, `/obchodne-podmienky`, `/ochrana-osobnych-udajov`. Netlify serves `index.html` for every path.
+- Operator details: fill `OPERATOR` near the top of the inline script in `index.html`. Until then the site shows highlighted `[DOPLNIŤ …]` placeholders in the footer, contact, terms and privacy pages. Have the terms and privacy texts reviewed before selling.
+- Payments: without `STRIPE_SECRET_KEY` and `STRIPE_PRICE_BUY/SELL/FULL` in Netlify, "Kúpiť" opens a "Spúšťame čoskoro" dialog that stores the e-mail in `public.launch_waitlist` (migration `202612190001_launch_waitlist.sql`, insert-only for the public). Read the list in the Supabase dashboard.
+- Supabase Auth → URL configuration: Site URL `https://autospekt.netlify.app`, redirect URLs `https://autospekt.netlify.app/**` (sign-up confirmation goes to `/prehlad`, password reset to `/nastavenia`).
+- Free tier: one checklist protocol and the preview lesson (Kúpa auta, lesson 2) work without an account. Guest favourites are kept in the browser and moved to the account after sign-in.
+
 ## Local preview
 
 Open `index.html` for the visual demo. To exercise Netlify Functions locally, install Netlify CLI and use `netlify dev` after setting the same environment variables in a local, untracked `.env` file. Never commit that file. The static preview does not run serverless functions.
