@@ -117,7 +117,7 @@ body.on-landing .sidebar,body.on-landing .topbar{display:none}body.on-landing #l
 const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];const DB='autospekt_academy_v1', CHECK='autospekt_checklist_v1', RECORDS='autospekt_check_records_v1';
 const esc0=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Údaje prevádzkovateľa: doplň ich sem, zobrazia sa v pätičke, kontakte, podmienkach aj GDPR. */
-const OPERATOR={name:'FH Services s.r.o.',ico:'55687008',address:'Mojzesovo, 941 04',email:'fhservicessro@gmail.com',register:''};
+const OPERATOR={name:'FH Services s. r. o.',ico:'55 687 008',address:'Mojzesovo 89, 941 04 Mojzesovo',email:'fhservicessro@gmail.com',register:'Zapísaná v Obchodnom registri Okresného súdu Nitra, oddiel Sro, vložka č. 61229/N'};
 const todo=t=>`<span class="todo">[DOPLNIŤ ${t}]</span>`;
 const PAGES={landing:'Kúpa a predaj auta bez prekvapení',home:'Prehľad',market:'Ponuka vozidiel',academy:'Akadémia',checklist:'Checklist vozidla',vehicles:'Garáž',ads:'Moje inzeráty',boost:'Topovanie',favorites:'Obľúbené',messages:'Správy',settings:'Nastavenia',pricing:'Cenník',help:'Pomoc a časté otázky',contact:'Kontakt',terms:'Obchodné podmienky',privacy:'Ochrana osobných údajov',boot:'Načítavam',detail:'Inzerát'};
 const ROUTES={landing:'/',home:'/prehlad',market:'/marketplace',academy:'/akademia',checklist:'/checklist',vehicles:'/garaz',ads:'/moje-inzeraty',favorites:'/oblubene',messages:'/spravy',settings:'/nastavenia',pricing:'/cennik',help:'/pomoc',contact:'/kontakt',terms:'/obchodne-podmienky',privacy:'/ochrana-osobnych-udajov',boost:'/topovanie'};
