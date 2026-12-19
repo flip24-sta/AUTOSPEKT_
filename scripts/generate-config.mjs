@@ -3,7 +3,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 const config = {
   supabaseUrl: process.env.SUPABASE_URL || 'https://zeacldcjtgqrklyzyryk.supabase.co',
   supabaseAnonKey: process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplYWNsZGNqdGdxcmtseXp5cnlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyMTIwNTMsImV4cCI6MjExMDc4ODA1M30.RUOUAGJFiXbUbXJdrok2moPdxzPCzJ3__F2ZPri4R7s',
-  siteUrl: process.env.URL || 'http://localhost:8888',
+  siteUrl: process.env.URL || 'https://autospekt.netlify.app',
 };
 
 await writeFile('public-config.js', `window.AUTOSPEKT_CONFIG = ${JSON.stringify(config)};\n`);
